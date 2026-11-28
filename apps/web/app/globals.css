@@ -392,3 +392,52 @@ html { scroll-padding-top: var(--header-offset); }
   .route-preview figcaption > .route-stops { display: none; }
   .booking-action-bar { position: sticky; bottom: 0; z-index: 2; padding-bottom: env(safe-area-inset-bottom); background: white; }
 }
+
+.mobile-menu {
+  display: none;
+}
+
+@media (width <= 760px) {
+  .site-header .desktop-nav {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: block;
+    position: relative;
+    grid-column: -2 / -1;
+    justify-self: end;
+  }
+
+  .mobile-menu summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .mobile-menu-icon { font-size: 1.4rem; line-height: 1; }
+
+  .mobile-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .site-header .mobile-menu-links {
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline-end: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-width: 10rem;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+    box-shadow: 0 4px 16px #101a3224;
+  }
+}
