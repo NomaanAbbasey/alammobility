@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { loadGoogleMaps, onMapsAuthorizationFailure, type BookingPlace } from "./google-maps";
+import { deviceLocationId, loadGoogleMaps, onMapsAuthorizationFailure, type BookingPlace } from "./google-maps";
 
 export function GoogleAddressField({ id, label, place, error, onSelect }: {
   id: "pickup" | "destination";
@@ -11,8 +11,11 @@ export function GoogleAddressField({ id, label, place, error, onSelect }: {
   onSelect: (id: "pickup" | "destination", place?: BookingPlace) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const locationRequest = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "selecting" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
 
   useEffect(() => {
     const container = host.current;
@@ -36,6 +39,10 @@ export function GoogleAddressField({ id, label, place, error, onSelect }: {
         input.addEventListener("gmp-error", () => setStatus("error"), { signal });
         let selection = 0;
         input.addEventListener("gmp-select", async event => {
+          locationRequest.current?.abort();
+          locationRequest.current = null;
+          setLocating(false);
+          setLocationError("");
           const request = ++selection;
           const selected = (event as google.maps.places.PlacePredictionSelectEvent).placePrediction.toPlace();
           setStatus("selecting");
@@ -63,6 +70,39 @@ export function GoogleAddressField({ id, label, place, error, onSelect }: {
     };
   }, [attempt, id, label, onSelect, place]);
 
+  useEffect(() => () => locationRequest.current?.abort(), []);
+
+  function findCurrentLocation() {
+    if (locationRequest.current) return;
+    if (!navigator.geolocation) {
+      setLocationError("Current location is unavailable. Search for a pickup address instead.");
+      return;
+    }
+
+    const request = new AbortController();
+    locationRequest.current = request;
+    setLocationError("");
+    setLocating(true);
+
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      if (request.signal.aborted) return;
+      locationRequest.current = null;
+      setLocating(false);
+      onSelect(id, {
+        id: deviceLocationId,
+        address: "Current location",
+        location: { lat: coords.latitude, lng: coords.longitude },
+      });
+    }, error => {
+      if (request.signal.aborted) return;
+      locationRequest.current = null;
+      setLocating(false);
+      setLocationError(error.code === error.PERMISSION_DENIED
+        ? "Location access was blocked. Allow it in your browser or search for an address."
+        : "We couldn’t find your location. Try again or search for an address.");
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  }
+
   return <div className="address-field grid min-w-0 gap-1.5">
     <div id={id + "-label"} className="text-sm font-semibold">{label}</div>
     {place ? <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-lg border border-border px-3">
@@ -78,6 +118,12 @@ export function GoogleAddressField({ id, label, place, error, onSelect }: {
         Address search is unavailable.{" "}
         <button type="button" className="min-h-11 underline" onClick={() => { setStatus("loading"); setAttempt(current => current + 1); }}>Try again</button>
       </p>}
+      {id === "pickup" && <>
+        <button type="button" disabled={locating || status === "selecting"} aria-busy={locating}
+          className="min-h-11 justify-self-start text-sm font-semibold text-brand-700 underline disabled:cursor-not-allowed disabled:opacity-60"
+          onClick={findCurrentLocation}>{locating ? "Finding your location…" : "Use my current location"}</button>
+        {locationError && <p className="error" role="status">{locationError}</p>}
+      </>}
     </>}
     {error && <p className="error" id={id + "-error"} role="alert">{error}</p>}
   </div>;

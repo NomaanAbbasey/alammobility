@@ -1,4 +1,5 @@
 export const mapsEnabled = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
+export const deviceLocationId = "device-location";
 
 export type BookingPlace = {
   id: string;
