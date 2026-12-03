@@ -184,6 +184,27 @@ html { @apply scroll-pt-[var(--header-offset)]; }
 .route-stops li:has(.address-field) > svg { @apply mt-8; }
 .route-stops > li:has(.address-field):first-child::after { @apply top-13 -bottom-10.5; }
 .address-field input { @apply bg-white; }
+.google-address-widget { @apply w-full min-w-0 [contain:inline-size]; }
+.google-address-widget gmp-place-autocomplete {
+  @apply block w-full min-w-0 max-w-full box-border;
+}
+.google-address-widget gmp-place-autocomplete::part(input) {
+  @apply min-w-0 max-w-full box-border;
+  font-size: 1rem;
+}
+.google-address-widget gmp-place-autocomplete::part(prediction-list) {
+  @apply w-full min-w-0 max-w-full box-border overflow-x-hidden;
+}
+.google-address-widget gmp-place-autocomplete::part(prediction-item),
+.google-address-widget gmp-place-autocomplete::part(prediction-item-main-text),
+.google-address-widget gmp-place-autocomplete::part(prediction-item-secondary-text) {
+  @apply min-w-0 max-w-full whitespace-normal wrap-anywhere;
+}
+@media (width <= 760px) {
+  .google-address-widget gmp-place-autocomplete::part(prediction-list) {
+    @apply max-h-[min(15rem,38dvh)] overflow-y-auto;
+  }
+}
 .address-results { @apply list-none border border-border rounded-lg bg-white overflow-hidden; }
 .address-results [role="option"] { @apply min-h-14 flex items-center gap-3 p-[8px_12px] cursor-pointer; }
 .address-results [role="option"] + [role="option"] { @apply border-t border-t-brand-100; }

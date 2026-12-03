@@ -106,11 +106,11 @@ export function GoogleAddressField({ id, label, place, error, onSelect }: {
   return <div className="address-field grid min-w-0 gap-1.5">
     <div id={id + "-label"} className="text-sm font-semibold">{label}</div>
     {place ? <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-lg border border-border px-3">
-      <span className="wrap-anywhere py-2">{place.address}</span>
+      <span className="min-w-0 max-w-full wrap-anywhere py-2">{place.address}</span>
       <button id={id} type="button" className="min-h-11 text-sm font-semibold text-brand-700 underline"
         aria-label={`Change ${label.toLowerCase()}`} onClick={() => { setStatus("loading"); onSelect(id); }}>Change</button>
     </div> : <>
-      <div id={id} ref={host} role="group" tabIndex={-1} aria-labelledby={id + "-label"}
+      <div id={id} ref={host} className="google-address-widget" role="group" tabIndex={-1} aria-labelledby={id + "-label"}
         aria-describedby={error ? id + "-error" : undefined} />
       {status === "loading" && <p className="text-sm text-muted" role="status">Loading address search…</p>}
       {status === "selecting" && <p className="text-sm text-muted" role="status">Checking address…</p>}
