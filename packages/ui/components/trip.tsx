@@ -34,15 +34,15 @@ export function RouteStops({ pickup, destination }: { pickup: ReactNode; destina
   </ol>;
 }
 
-export function RoutePreview({ pickup, destination }: { pickup: string; destination: string }) {
+export function RoutePreview({ pickup, destination, map }: { pickup: string; destination: string; map?: ReactNode }) {
   return <figure className="route-preview">
-    <div className="sample-map" aria-hidden="true">
+    {map ?? <div className="sample-map" aria-hidden="true">
       {pickup && <span className="map-marker map-start"><Pin /></span>}
       {pickup && destination && <span className="map-route" />}
       {destination && <span className="map-marker map-end"><Pin /></span>}
-    </div>
+    </div>}
     <figcaption>
-      <h2>Sample route map</h2>
+      <h2>{map ? "Route preview" : "Sample route map"}</h2>
       {pickup || destination ? <RouteStops
         pickup={<><strong>Pickup</strong>{pickup || "Choose a pickup address"}</>}
         destination={<><strong>Destination</strong>{destination || "Choose a destination"}</>}
