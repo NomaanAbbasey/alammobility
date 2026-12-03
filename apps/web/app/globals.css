@@ -57,15 +57,19 @@ html { @apply scroll-pt-[var(--header-offset)]; }
 .site-header nav a { @apply inline-flex items-center min-h-11; }
 .site-header nav a:hover, .site-footer a:hover { @apply underline underline-offset-4; }
 .landing { @apply relative isolate min-h-svh flex flex-col; }
-.landing::before { @apply content-[''] absolute -z-1 inset-0; background: url("/accessible-van.png") 72% center / cover no-repeat; }
-.landing::after {
+.landing::before {
   @apply content-[''] absolute -z-1 inset-0;
-  background: linear-gradient(90deg, #f5f8ff 0%, #f5f8fff0 25%, #f5f8ff88 43%, transparent 61%);
-  @apply pointer-events-none;
+  background: url("/vehicle/alam-mobility-van.webp") right 56% / cover no-repeat;
+  mask-image: radial-gradient(ellipse 65% 78% at 79% 52%, #000 35%, transparent 100%);
 }
-.landing::before { mask-image: radial-gradient(ellipse 52% 70% at 75% 49%, #000 22%, #000 40%, #0006 91%); }
+.landing::after {
+  @apply content-[''] absolute -z-1 inset-0 pointer-events-none;
+  background:
+    linear-gradient(0deg, #f5f8ff 0%, transparent 16%),
+    linear-gradient(90deg, #f5f8ff 0%, #f5f8ff 24%, #f5f8fff2 34%, #f5f8ff99 45%, transparent 64%);
+}
 .landing main { @apply flex-1 flex flex-col justify-between; }
-.hero { @apply flex items-center min-h-[clamp(460px,_65svh,_690px)] py-12; }
+.hero { @apply items-center min-h-[clamp(460px,_65svh,_690px)] py-12; }
 .hero-copy { @apply max-w-[min(48%,_43rem)]; }
 .eyebrow { @apply mb-3 text-[.75rem] tracking-[.12em] uppercase font-[680]; }
 .hero h1 { @apply text-[clamp(2.5rem,_4.18vw,_4rem)]; }
@@ -143,9 +147,14 @@ html { @apply scroll-pt-[var(--header-offset)]; }
   :root { --header-offset: 88px; }
   .site-header { @apply min-h-16; }
   .site-header nav { @apply text-[.8125rem] gap-3; }
-  .landing::before { background-position: 77% bottom; background-size: auto 84%; mask-image: radial-gradient(ellipse 76% 36% at 65% 66%, #000 28%, #000 48%, #0006 94%); }
-  .landing::after { background: linear-gradient(180deg, #f5f8ff 6%, #f5f8fff2 24%, #f5f8ffed 38%, #f5f8ff55 49%, transparent 58%, transparent 72%, #f5f8ffcb 90%, #f5f8ff 100%); }
-  .hero { @apply items-start min-h-[clamp(590px,_75svh,_780px)] pt-7.5; }
+  .landing::before {
+    inset-block: auto 88px;
+    aspect-ratio: 1444 / 1089;
+    background-position: center;
+    mask-image: linear-gradient(180deg, transparent, #000 24% 79%, transparent);
+  }
+  .landing::after { @apply hidden; }
+  .hero { @apply items-start min-h-[clamp(610px,_79svh,_800px)] pt-7.5; }
   .hero-copy { @apply max-w-[min(100%,_31rem)]; }
   .hero h1 { @apply text-[clamp(2.25rem,_8vw,_3.25rem)]; }
   .hero-actions { @apply gap-[4px_8px]; }
@@ -241,10 +250,8 @@ html { @apply scroll-pt-[var(--header-offset)]; }
 .vehicle-gallery { @apply w-full; }
 .vehicle-gallery-details { @apply mbs-8 gap-y-4; }
 .vehicle-gallery-card { @apply [grid-column:span_var(--grid-half)] overflow-hidden border border-border rounded-xl bg-white; }
-.vehicle-gallery-media { @apply overflow-hidden aspect-video; }
-.vehicle-gallery-media img { @apply w-full h-full object-cover; }
-.vehicle-ramp-detail { @apply [transform:scale(2.2)] origin-[76%_66%]; }
-.vehicle-door-detail { @apply [transform:scale(2.2)] origin-[72%_44%]; }
+.vehicle-gallery-media { @apply overflow-hidden aspect-4/3 bg-brand-50; }
+.vehicle-gallery-media img { @apply w-full h-full object-contain; }
 .vehicle-gallery-copy { @apply p-5; }
 .vehicle-gallery-details[data-revealed="true"] .vehicle-gallery-card { @apply animate-vehicle-reveal; }
 .vehicle-gallery-details[data-revealed="true"] .vehicle-gallery-card:nth-child(2) { @apply [animation-delay:80ms]; }

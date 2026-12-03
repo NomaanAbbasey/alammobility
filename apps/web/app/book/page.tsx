@@ -180,7 +180,8 @@ export default function BookPage() {
     <SiteHeader name="Alam Mobility" />
     <BookingFrame title={step === 4 ? "Demo request received" : titles[step]}
       progress={step < 4 ? `${returnRide ? "Return ride · " : ""}Step ${step + 1} of 4` : undefined}
-      onBack={step > 0 && step < 4 ? back : undefined} aside={route} showMobileAside={step >= 2} busy={submitting}>
+      onBack={step > 0 && step < 4 ? back : undefined} aside={route}
+      showMobileAside={step >= 2 || Boolean(places.pickup && places.destination)} busy={submitting}>
       {step === 4 ? <>
         <div className="booking-receipt">
           <p>Submitting this demo does not book a ride.</p>
