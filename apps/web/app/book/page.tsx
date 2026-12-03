@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ActionLink, AddressField, BookingFrame, Button, Choices, Field, RoutePreview, RouteStops, SiteHeader, StatusChip, TripDetails } from "@alammobility/ui/components";
 import { mockAddresses } from "./mock-addresses";
 import { defaultPickup, PickupWheels } from "./pickup-wheels";
+import { BookingMap } from "./booking-map";
+import { GoogleAddressField } from "./google-address-field";
+import { mapsEnabled, type BookingPlace } from "./google-maps";
 
 const titles = ["Who’s riding?", "Where are you going?", "When should we pick you up?", "Check your ride details"];
 const stepSuccess = ["Rider details saved", "Route saved", "Pickup time saved"];
+const repeatSubmitDelay = 500;
 const riderOptions = [{ value: "self", label: "Book for myself" }, { value: "other", label: "Book for someone else" }];
 const initial = { rider: "", name: "", phone: "", pickup: "", destination: "", instructions: "", date: "", time: "" };
 type Details = typeof initial;
 type Errors = Partial<Record<keyof Details, string>>;
+type Stop = "pickup" | "destination";
 
 function isValidPhone(value: string) {
   const phone = value.trim();
@@ -27,8 +32,19 @@ export default function BookPage() {
   const [outboundPickup, setOutboundPickup] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
+  const nextSubmitAt = useRef(0);
   const [success, setSuccess] = useState("");
-  const isVerified = (address: string) => mockAddresses.some(option => option.address === address);
+  const [places, setPlaces] = useState<Partial<Record<Stop, BookingPlace>>>({});
+  const [routeBeforeEdit, setRouteBeforeEdit] = useState<{
+    pickup: string; destination: string; instructions: string; places: typeof places;
+  }>();
+  const isVerified = (stop: Stop) => mapsEnabled ? Boolean(places[stop]) : mockAddresses.some(option => option.address === trip[stop]);
+
+  const selectPlace = useCallback((stop: Stop, place?: BookingPlace) => {
+    setPlaces(current => ({ ...current, [stop]: place }));
+    setTrip(current => ({ ...current, [stop]: place?.address ?? "" }));
+    setErrors(current => ({ ...current, [stop]: undefined }));
+  }, []);
 
   useEffect(() => {
     if (!submitting) return;
@@ -57,7 +73,8 @@ export default function BookPage() {
 
   function advance(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting) return;
+    const now = performance.now();
+    if (now < nextSubmitAt.current) return;
     const nextErrors: Errors = {};
     if (step === 0) {
       if (!trip.rider) nextErrors.rider = "Choose who you’re booking for.";
@@ -65,9 +82,11 @@ export default function BookPage() {
       if (!isValidPhone(trip.phone)) nextErrors.phone = "Enter a valid Canadian or US number, such as (416) 555-0199.";
     }
     if (step === 1) {
-      if (!isVerified(trip.pickup)) nextErrors.pickup = "Choose a pickup address from the suggestions.";
-      if (!isVerified(trip.destination)) nextErrors.destination = "Choose a destination from the suggestions.";
-      else if (trip.pickup === trip.destination) nextErrors.destination = "Choose a destination different from your pickup.";
+      if (!isVerified("pickup")) nextErrors.pickup = "Choose a pickup address from the suggestions.";
+      if (!isVerified("destination")) nextErrors.destination = "Choose a destination from the suggestions.";
+      else if (trip.pickup === trip.destination || (places.pickup && places.pickup.id === places.destination?.id)) {
+        nextErrors.destination = "Choose a destination different from your pickup.";
+      }
     }
     if (step === 2) {
       if (new Date(`${trip.date}T${trip.time}`).getTime() <= Date.now()) {
@@ -84,29 +103,39 @@ export default function BookPage() {
       return;
     }
     if (step === 3) {
+      // Lock before React renders the disabled button.
+      nextSubmitAt.current = Infinity;
       setSuccess("");
       setSubmitting(true);
       return;
     }
+    nextSubmitAt.current = now + repeatSubmitDelay;
     if (step === 1 && !editing && !trip.time) {
       const pickup = defaultPickup(outboundPickup);
       setTrip(current => ({ ...current, ...pickup }));
     }
     setSuccess(stepSuccess[step]);
+    setRouteBeforeEdit(undefined);
     setStep(editing ? 3 : step + 1);
     setEditing(false);
   }
 
   function edit(index: number) {
+    nextSubmitAt.current = 0;
     setSuccess("");
+    if (index === 1) {
+      setRouteBeforeEdit({ pickup: trip.pickup, destination: trip.destination, instructions: trip.instructions, places });
+    }
     setEditing(true);
     setStep(index);
   }
 
   function startReturn() {
+    nextSubmitAt.current = 0;
     setSuccess("");
     setOutboundPickup(`${trip.date}T${trip.time}`);
     setTrip(current => ({ ...current, pickup: current.destination, destination: current.pickup, instructions: "", time: "" }));
+    setPlaces(current => ({ pickup: current.destination, destination: current.pickup }));
     setReturnRide(true);
     setStep(1);
   }
@@ -114,6 +143,12 @@ export default function BookPage() {
   function back() {
     setSuccess("");
     setErrors({});
+    if (routeBeforeEdit) {
+      const { places: previousPlaces, ...route } = routeBeforeEdit;
+      setTrip(current => ({ ...current, ...route }));
+      setPlaces(previousPlaces);
+      setRouteBeforeEdit(undefined);
+    }
     setStep(editing ? 3 : Math.max(0, step - 1));
     setEditing(false);
   }
@@ -126,14 +161,17 @@ export default function BookPage() {
     { title: "Rider and contact", lines: [trip.name, trip.phone], onEdit: canEdit ? () => edit(0) : undefined },
   ];
   const field = (key: keyof Details) => ({ id: key, value: trip[key], error: errors[key], onChange: (event: React.ChangeEvent<HTMLInputElement>) => update(key, event.target.value) });
-  const addressField = (key: "pickup" | "destination", label: string) => (
+  const addressField = (key: Stop, label: string) => mapsEnabled ? (
+    <GoogleAddressField id={key} label={label} place={places[key]} error={errors[key]} onSelect={selectPlace} />
+  ) : (
     <AddressField id={key} label={label} value={trip[key]} options={mockAddresses}
-      verified={isVerified(trip[key])} error={errors[key]}
+      verified={isVerified(key)} error={errors[key]}
       onChange={value => update(key, value)} onSelect={value => update(key, value)} />
   );
   const route = <RoutePreview
-    pickup={isVerified(trip.pickup) ? trip.pickup : ""}
-    destination={isVerified(trip.destination) ? trip.destination : ""}
+    pickup={isVerified("pickup") ? trip.pickup : ""}
+    destination={isVerified("destination") ? trip.destination : ""}
+    map={mapsEnabled ? <BookingMap pickup={places.pickup} destination={places.destination} /> : undefined}
   />;
 
   return <div className="booking-page">
@@ -163,7 +201,7 @@ export default function BookPage() {
         </>}
         {step === 1 && <>
           <RouteStops pickup={addressField("pickup", "Pickup address")} destination={addressField("destination", "Destination address")} />
-          <p className="booking-intro">Choose from sample addresses for this demo.</p>
+          <p className="booking-intro">{mapsEnabled ? "Use public locations for this demo." : "Choose from sample addresses for this demo."}</p>
           <Field {...field("instructions")} label="Pickup instructions" placeholder="For example, use the side entrance" optional />
         </>}
         {step === 2 && <PickupWheels date={trip.date} time={trip.time} earliest={outboundPickup.slice(0, 10)}
