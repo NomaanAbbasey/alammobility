@@ -82,7 +82,9 @@ export default function BookPage() {
       if (!isValidPhone(trip.phone)) nextErrors.phone = "Enter a valid Canadian or US number, such as (416) 555-0199.";
     }
     if (step === 1) {
-      if (!isVerified("pickup")) nextErrors.pickup = "Choose a pickup address from the suggestions.";
+      if (!isVerified("pickup")) nextErrors.pickup = mapsEnabled
+        ? "Choose a pickup address or use your current location."
+        : "Choose a pickup address from the suggestions.";
       if (!isVerified("destination")) nextErrors.destination = "Choose a destination from the suggestions.";
       else if (trip.pickup === trip.destination || (places.pickup && places.pickup.id === places.destination?.id)) {
         nextErrors.destination = "Choose a destination different from your pickup.";

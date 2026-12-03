@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { loadGoogleMaps, onMapsAuthorizationFailure, type BookingPlace } from "./google-maps";
+import { deviceLocationId, loadGoogleMaps, onMapsAuthorizationFailure, type BookingPlace } from "./google-maps";
 
 const toronto = { lat: 43.6532, lng: -79.3832 };
 
@@ -16,13 +16,14 @@ export function BookingMap({ pickup, destination }: { pickup?: BookingPlace; des
     if (!element) return;
     let cancelled = false;
     let lines: google.maps.Polyline[] = [];
+    let locationDot: google.maps.Circle | undefined;
     let resize: ResizeObserver | undefined;
     const stopListening = onMapsAuthorizationFailure(() => setMapError(true));
 
     async function render() {
       try {
         await loadGoogleMaps();
-        const { Map } = await google.maps.importLibrary("maps") as google.maps.MapsLibrary;
+        const { Map, Circle } = await google.maps.importLibrary("maps") as google.maps.MapsLibrary;
         if (cancelled || !element) return;
         map.current ??= new Map(element, {
           center: toronto,
@@ -34,6 +35,19 @@ export function BookingMap({ pickup, destination }: { pickup?: BookingPlace; des
         });
         map.current.setCenter(pickup?.location ?? destination?.location ?? toronto);
         map.current.setZoom(pickup || destination ? 14 : 11);
+        const deviceStop = [pickup, destination].find(place => place?.id === deviceLocationId);
+        if (deviceStop) {
+          locationDot = new Circle({
+            map: map.current,
+            center: deviceStop.location,
+            radius: 35,
+            strokeColor: "#fff",
+            strokeWeight: 2,
+            fillColor: "#2454dc",
+            fillOpacity: 1,
+            clickable: false,
+          });
+        }
         setMapError(false);
         setRouteError(false);
       } catch {
@@ -78,6 +92,7 @@ export function BookingMap({ pickup, destination }: { pickup?: BookingPlace; des
     return () => {
       cancelled = true;
       stopListening();
+      locationDot?.setMap(null);
       resize?.disconnect();
       for (const line of lines) line.setMap(null);
     };
