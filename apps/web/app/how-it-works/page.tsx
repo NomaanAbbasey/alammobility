@@ -16,7 +16,7 @@ const chapters = [
   {
     id: "review", label: "Review", title: "Check your ride details.",
     body: "Review the addresses, pickup time, and rider details. You can edit any of them before submitting your request.",
-    visual: <Image className="journey-photo" src="/accessible-van.png" alt="Illustrative accessible van with the side ramp extended" width={1586} height={992} unoptimized />,
+    visual: <Image className="journey-photo" src="/vehicle/side-entry.webp" alt="Side entrance and step of the accessible van" width={1200} height={900} unoptimized />,
   },
   {
     id: "return", label: "Return", title: "Book the ride back when you’re ready.",

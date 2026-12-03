@@ -9,21 +9,25 @@ export function BookingMap({ pickup, destination }: { pickup?: BookingPlace; des
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<google.maps.Map | null>(null);
   const [mapError, setMapError] = useState(false);
-  const [routeError, setRouteError] = useState(false);
+  const [routeStatus, setRouteStatus] = useState<"idle" | "loading" | "unavailable" | "denied">("idle");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const element = container.current;
     if (!element) return;
     let cancelled = false;
-    let lines: google.maps.Polyline[] = [];
+    let line: google.maps.Polyline | undefined;
     let locationDot: google.maps.Circle | undefined;
     let resize: ResizeObserver | undefined;
     const stopListening = onMapsAuthorizationFailure(() => setMapError(true));
 
     async function render() {
+      let Polyline: typeof google.maps.Polyline;
       try {
         await loadGoogleMaps();
-        const { Map, Circle } = await google.maps.importLibrary("maps") as google.maps.MapsLibrary;
+        const maps = await google.maps.importLibrary("maps") as google.maps.MapsLibrary;
+        const { Map, Circle } = maps;
+        Polyline = maps.Polyline;
         if (cancelled || !element) return;
         map.current ??= new Map(element, {
           center: toronto,
@@ -49,13 +53,14 @@ export function BookingMap({ pickup, destination }: { pickup?: BookingPlace; des
           });
         }
         setMapError(false);
-        setRouteError(false);
+        setRouteStatus("idle");
       } catch {
         if (!cancelled) setMapError(true);
         return;
       }
 
       if (!pickup || !destination || pickup.id === destination.id) return;
+      setRouteStatus("loading");
       try {
         const { Route } = await google.maps.importLibrary("routes") as google.maps.RoutesLibrary;
         if (cancelled) return;
@@ -68,8 +73,13 @@ export function BookingMap({ pickup, destination }: { pickup?: BookingPlace; des
         if (cancelled || !map.current) return;
         const route = routes?.[0];
         if (!route?.path?.length) throw new Error("No driving route");
-        lines = route.createPolylines();
-        for (const line of lines) line.setMap(map.current);
+        line = new Polyline({
+          map: map.current,
+          path: route.path.map(({ lat, lng }) => ({ lat, lng })),
+          strokeColor: "#2454dc",
+          strokeOpacity: 1,
+          strokeWeight: 5,
+        });
         const viewport = route.viewport;
         if (viewport && element) {
           const fit = () => map.current?.fitBounds(viewport, 32);
@@ -83,8 +93,11 @@ export function BookingMap({ pickup, destination }: { pickup?: BookingPlace; des
             resize.observe(element);
           }
         }
-      } catch {
-        if (!cancelled) setRouteError(true);
+        setRouteStatus("idle");
+      } catch (error) {
+        if (cancelled) return;
+        const code = error instanceof Error && "code" in error ? error.code : undefined;
+        setRouteStatus(code === "PERMISSION_DENIED" || code === "REQUEST_DENIED" ? "denied" : "unavailable");
       }
     }
 
@@ -94,13 +107,20 @@ export function BookingMap({ pickup, destination }: { pickup?: BookingPlace; des
       stopListening();
       locationDot?.setMap(null);
       resize?.disconnect();
-      for (const line of lines) line.setMap(null);
+      line?.setMap(null);
     };
-  }, [pickup, destination]);
+  }, [attempt, pickup, destination]);
 
   return <>
     <div ref={container} className="h-[340px] bg-brand-50 max-[760px]:h-[185px]" aria-label="Google Maps route preview" hidden={mapError} />
     {mapError && <p className="px-6 py-4 text-sm text-muted" role="status">Map unavailable. Your selected stops are listed in the booking details.</p>}
-    {routeError && <p className="px-6 py-4 text-sm text-muted" role="status">A driving route is unavailable for these stops.</p>}
+    {routeStatus === "loading" && <p className="px-6 py-4 text-sm text-muted" role="status">Finding a driving route…</p>}
+    {(routeStatus === "denied" || routeStatus === "unavailable") && <div className="px-6 py-2 text-sm text-muted">
+      <p role="status">{routeStatus === "denied"
+        ? "Google Maps denied access to driving directions."
+        : "Couldn’t draw a driving route between these stops."}</p>
+      <button type="button" className="min-h-11 font-semibold text-brand-700 underline"
+        onClick={() => setAttempt(current => current + 1)}>Retry route</button>
+    </div>}
   </>;
 }
