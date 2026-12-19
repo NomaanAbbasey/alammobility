@@ -8,7 +8,7 @@ export function InfoPage({ title, intro, children, wide }: { title: string; intr
     <MarketingHeader />
     <ContentPage title={title} intro={intro} wide={wide}>
       {children}
-      <ActionLink href="/book">Book a ride</ActionLink>
+      <ActionLink href="/book">Book Ride</ActionLink>
     </ContentPage>
     <MarketingFooter />
   </>;

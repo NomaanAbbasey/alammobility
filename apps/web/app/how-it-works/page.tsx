@@ -15,7 +15,7 @@ const chapters = [
   },
   {
     id: "review", label: "Review", title: "Check your ride details.",
-    body: "Choose One way or Round trip and add any assistance you need. For a round trip, include your return time or ask about wait-and-return service. Review the details before selecting Request a Quote.",
+    body: "Choose One way or Round trip and add any assistance you need. For a round trip, include your return time or ask about wait-and-return service. Review the details before selecting Book Ride.",
     visual: <Image className="journey-photo" src="/vehicle/side-entry.webp" alt="Side entrance and step of the accessible van" width={1200} height={900} unoptimized />,
   },
   {

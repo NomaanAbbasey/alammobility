@@ -152,7 +152,7 @@ export default function BookPage() {
     assistance.length > 0 && `Assistance: ${assistance.join(", ")}`,
     trip.instructions.trim() && `Pickup instructions: ${trip.instructions.trim()}`,
   ].filter(Boolean).join("\r\n");
-  const quoteHref = `mailto:${quoteEmail}?subject=${encodeURIComponent("Ride quote request")}&body=${encodeURIComponent(quoteBody)}`;
+  const quoteHref = `mailto:${quoteEmail}?subject=${encodeURIComponent("Ride booking request")}&body=${encodeURIComponent(quoteBody)}`;
   const groups = [
     { title: "Pickup time", lines: [`${schedule} (${pickupTimeZone})`, returnDetails ? `Round trip: ${returnDetails}` : "One way"], onEdit: canEdit ? () => edit(2) : undefined },
     { title: "Trip", content: <RouteStops pickup={<><strong>Pickup</strong>{trip.pickup}</>} destination={<><strong>Destination</strong>{trip.destination}</>} />, lines: trip.instructions ? [`Pickup instructions: ${trip.instructions}`] : [], onEdit: canEdit ? () => edit(1) : undefined },
@@ -173,13 +173,13 @@ export default function BookPage() {
 
   return <div className="booking-page">
     <SiteHeader name={name} logoSrc={brandLogoSrc} />
-    <BookingFrame title={step === 4 ? "Send your quote request" : titles[step]}
+    <BookingFrame title={step === 4 ? "Send your booking request" : titles[step]}
       progress={step < 4 ? `Step ${step + 1} of 4` : undefined}
       onBack={step > 0 && step < 4 ? back : undefined} aside={route}
       showMobileAside={step >= 2 || Boolean(places.pickup && places.destination)}>
       {step === 4 ? <>
         <div className="booking-receipt">
-          <p>Send the draft from your email app to request a quote. Your ride is confirmed once dispatch confirms availability and you accept the quote.</p>
+          <p>Send the draft from your email app to dispatch. Your ride is confirmed once dispatch confirms availability and you accept the quote.</p>
         </div>
         <TripDetails groups={groups} />
         <div className="booking-actions">
@@ -229,11 +229,11 @@ export default function BookPage() {
           </fieldset>
         </>}
         {step === 3 && <>
-          <p className="booking-intro">Request a Quote opens a draft addressed to {quoteEmail}. Send it from your email app. We reply to online quote requests within 15 minutes.</p>
+          <p className="booking-intro">Book Ride opens an email draft to dispatch. Send it from your email app to complete your request.</p>
           <TripDetails groups={groups} />
         </>}
         <div className="booking-action-bar">
-          <Button type="submit" className="booking-submit">{step === 3 ? "Request a Quote" : editing ? "Save changes" : "Continue"}</Button>
+          <Button type="submit" className="booking-submit">{step === 3 ? "Book Ride" : editing ? "Save changes" : "Continue"}</Button>
         </div>
       </form>}
     </BookingFrame>

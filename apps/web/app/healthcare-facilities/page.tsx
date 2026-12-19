@@ -74,9 +74,9 @@ export default function HealthcareFacilitiesPage() {
       </div>
       <section className="shell py-12 md:py-16" aria-labelledby="request-transfer">
         <h2 id="request-transfer" className="landing-section-title">Request a patient transfer</h2>
-        <p className="mt-3 max-w-[65ch] leading-relaxed text-muted">Have the pickup and destination, requested time, transport type, and a coordinator’s callback number ready. Choose “I’m a facility coordinator” in the online quote form.</p>
+        <p className="mt-3 max-w-[65ch] leading-relaxed text-muted">Have the pickup and destination, requested time, transport type, and a coordinator’s callback number ready. Choose “I’m a facility coordinator” in the online booking form.</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <ActionLink href="/book">Request a Quote</ActionLink>
+          <ActionLink href="/book">Book Ride</ActionLink>
           <ActionLink href="/how-it-works" variant="secondary">How It Works</ActionLink>
         </div>
       </section>

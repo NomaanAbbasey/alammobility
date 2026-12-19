@@ -1,7 +1,7 @@
 export const name = "Alam Mobility";
 export const brandLogoSrc = "/alam-emblem.webp";
 export const links = [
-  { href: "/book", label: "Book a Ride" },
+  { href: "/book", label: "Book Ride" },
   { href: "/", label: "Home" },
   { href: "/how-it-works", label: "How It Works" },
   { href: "/#services", label: "Services" },
