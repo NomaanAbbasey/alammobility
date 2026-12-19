@@ -5,8 +5,8 @@ import { InfoPage } from "../info-page";
 const chapters = [
   {
     id: "rider", label: "Rider", title: "Start with who’s riding.",
-    body: "Book for yourself or someone else. Enter the rider’s name and the phone number we should use to reach the person booking.",
-    visual: <div className="journey-example"><span>Book for myself</span><span>Book for someone else</span></div>,
+    body: "Enter the rider’s name and a callback number. Facility coordinators can also enter the facility name.",
+    visual: <div className="journey-example"><span>For myself</span><span>For someone else</span><span>I’m a facility coordinator</span></div>,
   },
   {
     id: "pickup", label: "Pickup", title: "Choose where and when.",
@@ -15,12 +15,12 @@ const chapters = [
   },
   {
     id: "review", label: "Review", title: "Check your ride details.",
-    body: "Review the addresses, pickup time, and rider details. You can edit any of them before submitting your request.",
+    body: "Choose One way or Round trip and add any assistance you need. For a round trip, include your return time or ask about wait-and-return service. Review the details before selecting Request a Quote.",
     visual: <Image className="journey-photo" src="/vehicle/side-entry.webp" alt="Side entrance and step of the accessible van" width={1200} height={900} unoptimized />,
   },
   {
-    id: "return", label: "Return", title: "Book the ride back when you’re ready.",
-    body: "After submitting your outbound request, choose Book a return ride on the receipt. We’ll reverse the addresses and carry over the date. You choose the pickup time. If your appointment end time is unknown, you can start a new booking later.",
+    id: "confirmation", label: "Confirmation", title: "Send your request and confirm your ride.",
+    body: "Send the draft from your email app to info@alamsmobility.com. Dispatch will reply with a quote within 15 minutes. Your ride is booked once you accept the quote and dispatch confirms availability.",
   },
 ];
 
