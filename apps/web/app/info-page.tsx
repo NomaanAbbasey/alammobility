@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
-import { ActionLink, ContentPage, SiteFooter, SiteHeader } from "@alammobility/ui/components";
-import { name, links, facts } from "./site-content";
+import { ActionLink, ContentPage } from "@alammobility/ui/components";
+import { MarketingFooter } from "./marketing-footer";
+import { MarketingHeader } from "./marketing-header";
 
 export function InfoPage({ title, intro, children, wide }: { title: string; intro: string; children: ReactNode; wide?: boolean }) {
   return <>
-    <SiteHeader name={name} links={links} />
+    <MarketingHeader />
     <ContentPage title={title} intro={intro} wide={wide}>
       {children}
       <ActionLink href="/book">Book a ride</ActionLink>
     </ContentPage>
-    <SiteFooter name={name} facts={facts} />
+    <MarketingFooter />
   </>;
 }

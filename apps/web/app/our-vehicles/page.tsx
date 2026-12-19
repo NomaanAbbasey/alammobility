@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { VehicleGallery } from "@alammobility/ui/components";
+import { Disclosure, VehicleGallery } from "@alammobility/ui/components";
 import { InfoPage } from "../info-page";
+import { safetyStandards, vehicleCapacity } from "../site-content";
 
 function vehiclePhoto(file: string, alt: string, height = 900) {
   return <Image src={`/vehicle/${file}.webp`} alt={alt} width={1200} height={height} unoptimized />;
@@ -28,17 +29,31 @@ const items = [
     media: vehiclePhoto("lift-interior", "Interior view of the side doors and yellow boarding equipment", 1600),
   },
   {
-    title: "Manual and power wheelchairs",
-    description: "The same van accommodates manual wheelchairs and power chairs. You can book a ride without selecting a vehicle or entering wheelchair dimensions.",
+    title: "Wheelchairs and stretchers",
+    description: "You can book a ride without selecting a vehicle or entering wheelchair dimensions.",
     media: vehiclePhoto("passenger-cabin", "Passenger seats, clear floor space and wheelchair securement rails"),
   },
   ...additionalPhotos.map(([file, title, alt]) => ({ title, media: vehiclePhoto(file, alt) })),
 ];
 
 export default function OurVehicles() {
-  return <InfoPage title="Our accessible van" intro="Our wheelchair-accessible van accommodates both manual and power wheelchairs." wide>
-    <VehicleGallery items={items} lead={<figure className="vehicle-photo">
-      <Image src="/vehicle/alam-mobility-van.webp" alt="Red and white Alams Mobility wheelchair-accessible van" width={1444} height={1089} unoptimized />
-    </figure>} />
+  return <InfoPage title="Our accessible van" intro={`Our van accommodates ${vehicleCapacity}.`} wide>
+    <VehicleGallery items={items} lead={<>
+      <figure className="vehicle-photo">
+        <Image src="/vehicle/alam-mobility-van-corrected.webp" alt="Red and white Alam Mobility wheelchair-accessible van" width={1444} height={1089} unoptimized />
+      </figure>
+      <div className="vehicle-safety">
+        <Disclosure id="safety-compliance" title="Safety & Compliance">
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {safetyStandards.map(({ title, description }) => (
+              <li key={title}>
+                <h3 className="mb-1 text-base leading-snug font-semibold">{title}</h3>
+                <p className="text-sm leading-relaxed">{description}</p>
+              </li>
+            ))}
+          </ul>
+        </Disclosure>
+      </div>
+    </>} />
   </InfoPage>;
 }

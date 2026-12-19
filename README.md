@@ -14,6 +14,6 @@ Connect this GitHub repository to the `alammobility` Worker. Use the repository 
 - Deploy command: `pnpm --filter @alammobility/web exec opennextjs-cloudflare deploy`
 - Preview command: `pnpm --filter @alammobility/web exec wrangler preview`
 
-Set `NEXT_PUBLIC_BOOKING_PHONE` to the published booking number to enable tap-to-call. The contact page displays that number and the email address in `NEXT_PUBLIC_CONTACT_EMAIL` when configured.
+Dispatch and facility coordination numbers are defined in `apps/web/app/contact-details.ts`. General contact email defaults to `info@alamsmobility.com` and can be overridden with `NEXT_PUBLIC_CONTACT_EMAIL`.
 
-The web booking flow is a browser-only demo. Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in the root `.env` for local address autocomplete and driving routes. Enable Maps JavaScript API, Places API (New), and Routes API, and restrict the browser key to the origins where the demo runs. For Cloudflare, set the variable in Workers Builds before building. Without a key, the demo uses sample addresses and an illustrative route.
+The ride quote flow opens an email draft to `info@alamsmobility.com`. The rider sends it from their email app, and dispatch handles the quote and confirms availability. Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in the root `.env` for local address autocomplete and driving routes. Enable Maps JavaScript API, Places API (New), and Routes API, and restrict the browser key to the origins where the app runs. For Cloudflare, set the variable in Workers Builds before building. Without a key, riders type their addresses manually.
