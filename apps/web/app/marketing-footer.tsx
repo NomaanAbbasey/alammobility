@@ -7,7 +7,7 @@ export function MarketingFooter() {
     <div className="grid gap-6 sm:grid-cols-2">
       <nav aria-labelledby="footer-ride-links" className="grid content-start justify-items-start">
         <h2 id="footer-ride-links" className="mb-2 text-base tracking-normal">Plan a ride</h2>
-        <a className="inline-flex min-h-10 items-center" href="/book">Request a Quote</a>
+        <a className="inline-flex min-h-10 items-center" href="/book">Book Ride</a>
         <a className="inline-flex min-h-10 items-center" href="/how-it-works">How It Works</a>
         <a className="inline-flex min-h-10 items-center" href="/healthcare-facilities">Hospitals &amp; Facilities</a>
       </nav>

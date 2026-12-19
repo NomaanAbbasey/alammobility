@@ -23,19 +23,19 @@ const services = [
 ];
 const bookingSteps = [
   ["Plan your ride", "Choose your pickup, destination, and time. Tell us about any assistance you need and whether you’d like a return ride.", "Pickup"],
-  ["Request a quote", "Review your trip and send the draft from your email app. Dispatch will reply with a flat-rate quote within 15 minutes.", ""],
+  ["Send your ride details", "Review your trip and send the draft from your email app. Dispatch will reply with a flat-rate quote within 15 minutes.", ""],
   ["Confirm your ride", "Accept the quote and wait for dispatch to confirm availability. Your driver will meet you at the agreed pickup point.", "Destination"],
 ];
 
 const questions = [
-  ["How do I book a ride?", <>Call or text {bookingPhone.label} any time, or <a className="underline" href="/book">request a quote online</a>. We reply to texts and online quote requests within 15 minutes. For same-day rides, please call.</>],
+  ["How do I book a ride?", <>Call or text {bookingPhone.label} any time, or <a className="underline" href="/book">book online</a>. We reply to texts and online quote requests within 15 minutes. For same-day rides, please call.</>],
   ["How much does a ride cost?", "We provide an upfront, flat-rate quote based on the distance, transport type, and assistance needed."],
   ["What kinds of rides can I book?", <>We offer wheelchair, stretcher, and bariatric transfers, with additional assistance by arrangement. <a className="underline" href="#services">See our services</a>.</>],
   ["Are your staff trained and background-checked?", "Our team is EFR-certified, with BLS and ACLS available by arrangement. Drivers hold Vulnerable Sector Checks and receive wheelchair assistance training."],
   ["How can I pay?", "We accept credit and debit cards, Interac e-Transfer, and cash. Monthly invoicing is available for healthcare facilities."],
   ["Can I claim reimbursement?", "We can provide an itemized receipt for private insurance or Veterans Affairs claims. Check with your plan about what it covers."],
   ["Do you travel outside London?", "Yes. We serve Southwestern Ontario and can arrange longer trips, including Toronto Pearson and Canada–USA stretcher transfers. Call dispatch to discuss your route."],
-  ["Can a family member or caregiver ride along?", "Let dispatch know when you request a quote so we can check seating and reserve a spot."],
+  ["Can a family member or caregiver ride along?", "Let dispatch know when you book so we can check seating and reserve a spot."],
   ["Is Alam Mobility an emergency ambulance service?", "We provide non-emergency medical transportation for medically stable passengers. In a medical emergency, call 911."],
 ] as const;
 
@@ -48,7 +48,7 @@ export default function Home() {
         <Hero eyebrow="London & Southwestern Ontario"
           title={<>Accessible rides.<br /><span className="text-primary">Confident care.</span></>}
           description={<RideMessages />}
-          bookingHref="/book" bookingLabel="Book a Ride" phoneHref={bookingPhone.href} phoneLabel="Call Dispatch 24/7" />
+          bookingHref="/book" bookingLabel="Book Ride" phoneHref={bookingPhone.href} phoneLabel="Call Dispatch 24/7" />
       </div>
       <section aria-labelledby="safety-heading" className="border-y border-brand-200 bg-brand-100 py-12 md:py-16">
         <div className="shell">
@@ -79,7 +79,7 @@ export default function Home() {
             ))}
           </ol>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <ActionLink href="/book">Request a Quote</ActionLink>
+            <ActionLink href="/book">Book Ride</ActionLink>
             <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/how-it-works">View booking instructions</a>
           </div>
         </div>
@@ -121,10 +121,10 @@ export default function Home() {
       </section>
       <section aria-labelledby="quote-heading" className="bg-brand-700 py-12 text-center text-white md:py-16">
         <div className="shell">
-          <h2 id="quote-heading" className="landing-section-title">Request a ride quote</h2>
+          <h2 id="quote-heading" className="landing-section-title">Book your ride</h2>
           <p className="mx-auto mt-3 mb-6 max-w-[55ch] leading-relaxed text-white">We reply to texts and online quote requests within 15 minutes. For a same-day ride, call dispatch.</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <ActionLink href="/book" variant="secondary">Request a Quote</ActionLink>
+            <ActionLink href="/book" variant="secondary">Book Ride</ActionLink>
             <ActionLink href={bookingPhone.href} variant="quiet">Call Dispatch</ActionLink>
           </div>
         </div>
